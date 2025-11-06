@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>My Courses</title>
+<style>
+  :root{--accent:#2d6a4f;--muted:#6b7b75;--card:#fff;--bg:#f4f6f8}
+  *{box-sizing:border-box;font-family:Inter, system-ui, -apple-system, "Segoe UI", Roboto, Arial}
+  body{margin:0;background:var(--bg);min-height:100vh}
+  header{background:linear-gradient(90deg,#2d6a4f,#4caf82);color:white;padding:16px;text-align:center}
+  nav{display:flex;justify-content:center;gap:12px;padding:10px;background:#fff;border-bottom:1px solid rgba(15,69,45,0.04)}
+  nav a{color:var(--muted);text-decoration:none;padding:8px 12px;border-radius:8px;font-weight:700}
+  nav a:hover{background:rgba(45,106,79,0.06);color:var(--accent)}
+  .wrap{max-width:980px;margin:28px auto;padding:18px}
+  .list{display:flex;flex-direction:column;gap:12px}
+  .course{background:var(--card);padding:14px;border-radius:10px;border:1px solid rgba(13,38,15,0.04);display:flex;justify-content:space-between;align-items:center}
+  .course h4{margin:0;color:#133d2e}
+  .meta{color:var(--muted);font-size:13px}
+  button.drop{background:#e74c3c;color:white;border:0;padding:8px 12px;border-radius:9px;cursor:pointer;font-weight:700}
+</style>
+</head>
+<body>
+  <header>Course Registration System</header>
+  <nav>
+    <a href="dashboard.html">Dashboard</a>
+    <a href="course-registration.html">Register for Courses</a>
+    <a href="my-courses.html" class="active">My Courses</a>
+    <a href="profile.html">Profile</a>
+    <a href="login.html" id="logout">Logout</a>
+  </nav>
+
+  <div class="wrap">
+    <h2>My Registered Courses</h2>
+    <div id="list" class="list"></div>
+  </div>
+
+<script>
+(function(){
+  function getUsers(){ try{ return JSON.parse(localStorage.getItem('crs_users')||'[]'); }catch(e){return [];} }
+  function saveUsers(u){ localStorage.setItem('crs_users', JSON.stringify(u)); }
+  const cur = localStorage.getItem('crs_current');
+  const users = getUsers();
+  const u = users.find(x=> x.email === cur);
+  const list = document.getElementById('list');
+
+  function render(){
+    list.innerHTML='';
+    if(!u || !u.courses || u.courses.length===0){
+      list.innerHTML = '<p style="color:var(--muted)">No courses registered yet. Go to Register page to add courses.</p>';
+      return;
+    }
+    u.courses.forEach(c=>{
+      const d = document.createElement('div');
+      d.className='course';
+      d.innerHTML = `<div><h4>${c.title}</h4><div class="meta">Instructor: ${c.instructor} • ${c.duration} • ID: ${c.id}</div></div>`;
+      const btn = document.createElement('button');
+      btn.className='drop';
+      btn.textContent='Drop Course';
+      btn.addEventListener('click', ()=>{
+        if(!confirm('Drop this course?')) return;
+        const usersAll = getUsers();
+        const uu = usersAll.find(x=> x.email === cur);
+        if(!uu) return;
+        uu.courses = (uu.courses||[]).filter(x=> x.id !== c.id);
+        saveUsers(usersAll);
+        render();
+      });
+      d.appendChild(btn);
+      list.appendChild(d);
+    });
+  }
+  render();
+
+  document.getElementById('logout').addEventListener('click', function(e){
+    localStorage.removeItem('crs_current');
+  });
+})();
+</script>
+</body>
+</html>

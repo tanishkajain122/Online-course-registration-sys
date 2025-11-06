@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Dashboard</title>
+<style>
+  :root{--accent:#2d6a4f;--muted:#6b7b75;--card:#ffffff}
+  *{box-sizing:border-box;font-family:Inter, system-ui, -apple-system, "Segoe UI", Roboto, Arial}
+  body{margin:0;background:linear-gradient(180deg,#f7faf8,#eef7f0);min-height:100vh}
+  header{background:linear-gradient(90deg,#2d6a4f,#4caf82);color:white;padding:18px;text-align:center}
+  nav{display:flex;justify-content:center;gap:12px;padding:10px;background:#fff;border-bottom:1px solid rgba(15,69,45,0.04)}
+  nav a{color:var(--muted);text-decoration:none;padding:8px 12px;border-radius:8px;font-weight:700}
+  nav a.active, nav a:hover{background:rgba(45,106,79,0.08);color:var(--accent)}
+  .wrap{max-width:1100px;margin:28px auto;padding:0 18px}
+  .welcome{display:flex;align-items:center;justify-content:space-between;gap:12px}
+  .hello h2{margin:0;font-size:22px;color:#133d2e}
+  .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:18px;margin-top:22px}
+  .card{background:var(--card);padding:18px;border-radius:12px;box-shadow:0 8px 30px rgba(13,38,15,0.05);border:1px solid rgba(13,38,15,0.03)}
+  .card h3{margin:0 0 8px;color:#133d2e}
+  .card p{margin:0;color:var(--muted);font-size:13px}
+  .btn{display:inline-block;margin-top:12px;padding:8px 12px;background:linear-gradient(90deg,#2d6a4f,#4caf82);color:white;border-radius:9px;text-decoration:none;font-weight:700}
+  .profile-pill{background:#eef7f0;padding:8px 12px;border-radius:999px;color:var(--accent);font-weight:700}
+</style>
+</head>
+<body>
+  <header>
+    <h1>Course Registration System</h1>
+  </header>
+
+  <nav>
+    <a href="dashboard.html" class="active">Dashboard</a>
+    <a href="course-registration.html">Register Courses</a>
+    <a href="my-courses.html">My Courses</a>
+    <a href="profile.html">Profile</a>
+    <a href="login.html" id="logout">Logout</a>
+  </nav>
+
+  <div class="wrap">
+    <div class="welcome">
+      <div class="hello">
+        <h2 id="greeting">Welcome, Student</h2>
+        <p id="sub">Manage your courses and profile</p>
+      </div>
+      <div class="profile-pill" id="userInitial">S</div>
+    </div>
+
+    <div class="cards">
+      <div class="card">
+        <h3>Register Courses</h3>
+        <p>Browse available courses and add them to your learning plan.</p>
+        <a class="btn" href="course-registration.html">Go</a>
+      </div>
+
+      <div class="card">
+        <h3>My Courses</h3>
+        <p>See and manage the courses you have registered for.</p>
+        <a class="btn" href="my-courses.html">Open</a>
+      </div>
+
+      <div class="card">
+        <h3>Profile</h3>
+        <p>View or edit your personal details.</p>
+        <a class="btn" href="profile.html">Open</a>
+      </div>
+
+      <div class="card">
+        <h3>Help</h3>
+        <p>Need assistance? Contact your admin or check the documentation.</p>
+        <a class="btn" href="course-registration.html">Help</a>
+      </div>
+    </div>
+  </div>
+
+<script>
+(function(){
+  const current = localStorage.getItem('crs_current');
+  const users = JSON.parse(localStorage.getItem('crs_users')||'[]');
+  const u = users.find(x => x.email === current);
+  if(u){
+    document.getElementById('greeting').textContent = 'Welcome, ' + (u.fullname || 'Student');
+    document.getElementById('sub').textContent = 'You are logged in as ' + u.email;
+    document.getElementById('userInitial').textContent = (u.fullname||'S').split(' ').map(p=>p[0]).slice(0,2).join('').toUpperCase();
+  } else {
+    localStorage.removeItem('crs_current');
+  }
+
+  document.getElementById('logout').addEventListener('click', function(e){
+    localStorage.removeItem('crs_current');
+    location.href = 'login.html';
+  });
+})();
+</script>
+</body>
+</html>
